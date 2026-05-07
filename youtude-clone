@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouColor - Vibrant Video Platform</title>
+    <style>
+        :root {
+            /* Color Palette - Vibrant & Dark */
+            --bg-body: #0f0c29;
+            --bg-sidebar: #1a1a2e;
+            --bg-header: rgba(31, 31, 61, 0.95);
+            --bg-card: #24243e;
+            --bg-hover: #302b63;
+            --text-main: #ffffff;
+            --text-secondary: #aab2c0;
+            
+            /* Gradients */
+            --primary-gradient: linear-gradient(135deg, #ff00cc, #333399);
+            --accent-gradient: linear-gradient(135deg, #00c6ff, #0072ff);
+            --btn-gradient: linear-gradient(90deg, #fc466b, #3f5efb);
+            
+            /* Dimensions */
+            --header-height: 64px;
+            --sidebar-width: 240px;
+            --sidebar-width-collapsed: 72px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-body);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #fc466b;
+        }
+
+        /* --- Header --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            background: var(--bg-header);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            letter-spacing: -0.5px;
+            cursor: pointer;
+        }
+
+        .logo span {
+            background: var(--btn-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            max-width: 700px;
+            margin: 0 20px;
+        }
+
+        .search-box {
+            display: flex;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: #121212;
+            border: 1px solid #303030;
+            border-radius: 20px 0 0 20px;
+            padding: 0 16px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #3f5efb;
+        }
+
+        .search-btn {
+            background: #222;
+            border: 1px solid #303030;
+            border-left: none;
+            border-radius: 0 20px 20px 0;
+            width: 64px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        
+        .search-btn:hover {
+            background: #333;
+            color: white;
+        }
+
+        .mic-btn {
+            background: #181818;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-left: 10px;
+            cursor: pointer;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: #fc466b;
+            border-radius: 50%;
+            border: 2px solid var(--bg-header);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            padding: 2px;
+            cursor: pointer;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #000;
+        }
+
+        /* --- Layout Container --- */
+        .container {
+            display: flex;
+            margin-top: var(--header-height);
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            height: calc(100vh - var(--header-height));
+            position: fixed;
+            overflow-y: auto;
+            padding: 12px;
+            transition: width 0.2s;
+            z-index: 99;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-width-collapsed);
+            padding: 12px 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--text-main);
+            text-decoration: none;
+            margin-bottom: 4px;
+            transition: background 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item.active {
+            background: rgba(252, 70, 107, 0.15);
+            color: #fc466b;
+        }
+        
+        .nav-item.active svg {
+            fill: #fc466b;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 20px;
+            fill: var(--text-main);
+            flex-shrink: 0;
+        }
+
+        .nav-text {
+            font-size: 0.9rem;
+            white-space: nowrap;
+            opacity: 1;
+            transition: opacity 0.2s;
+        }
+
+        .sidebar.collapsed .nav-text {
+            opacity: 0;
+            pointer-events: none;
+            display: none;
+        }
+        
+        .sidebar.collapsed .nav-item {
+            justify-content: center;
+        }
+        
+        .sidebar.collapsed .nav-icon {
+            margin-right: 0;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+            margin: 12px 0;
+        }
+        
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--text-secondary);
+            padding: 8px 14px;
+            text-transform: uppercase;
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 24px;
+            transition: margin-left 0.2s;
+            width: calc(100% - var(--sidebar-width));
+        }
+        
+        .sidebar.collapsed + .main-content {
+            margin-left: var(--sidebar-width-collapsed);
+            width: calc(100% - var(--sidebar-width-collapsed));
+        }
+
+        /* --- Categories (Tags) --- */
+        .categories {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            scrollbar-width: none; /* Firefox */
+        }
+        .categories::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        .tag {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tag:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .tag.active {
+            background: var(--text-main);
+            color: #000;
+            border-color: #fff;
+        }
+
+        /* --- Video Grid --- */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px 16px;
+        }
+
+        .video-card {
+            background: transparent;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .thumbnail-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .video-card:hover .thumbnail {
+            transform: scale(1.05);
+        }
+
+        .duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .video-info {
+            display: flex;
+            margin-top: 12px;
+            gap: 12px;
+        }
+
+        .channel-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .video-details {
+            flex: 1;
+        }
+
+        .video-title {
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: var(--text-main);
+        }
+        
+        .video-card:hover .video-title {
+            color: #3f5efb; /* Subtle color change on hover */
+        }
+
+        .channel-name, .meta-data {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+        
+        .channel-name:hover {
+            color: var(--text-main);
+        }
+
+        /* --- Footer --- */
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: var(--text-secondary);
+        }
+
+        /* --- Mobile Responsiveness --- */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none; /* Hidden on mobile for simplicity */
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            .search-box {
+                display: none; /* Hide search bar on small screens */
+            }
+            .header-center {
+                justify-content: flex-end;
+            }
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .video-card {
+            animation: fadeIn 0.5s ease backwards;
+        }
+        /* Staggered animation delay for visual flair */
+        .video-card:nth-child(1) { animation-delay: 0.05s; }
+        .video-card:nth-child(2) { animation-delay: 0.1s; }
+        .video-card:nth-child(3) { animation-delay: 0.15s; }
+        .video-card:nth-child(4) { animation-delay: 0.2s; }
+        .video-card:nth-child(5) { animation-delay: 0.25s; }
+        .video-card:nth-child(6) { animation-delay: 0.3s; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <header>
+        <div class="header-left">
+            <button class="menu-btn" onclick="toggleSidebar()" title="Toggle Menu">
+                <svg height="24" viewBox="0 0 24 24" width="24" focusable="false" style="fill: currentColor;">
+                    <path d="M21 6H3V5h18v1zm0 5H3v1h18v-1zm0 6H3v1h18v-1z"></path>
+                </svg>
+            </button>
+            <div class="logo">
+                <svg height="30" viewBox="0 0 24 24" width="30" focusable="false" style="fill: url(#logoGradient);">
+                    <defs>
+                        <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#fc466b;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#3f5efb;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"></path>
+                </svg>
+                <span>YouColor</span>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Search">
+                <button class="search-btn">
+                    <svg height="24" viewBox="0 0 24 24" width="24" focusable="false" style="fill: currentColor;">
+                        <path d="M20.87 20.17l-5.59-5.59C16.35 13.35 17 11.75 17 10c0-3.87-3.13-7-7-7s-7 3.13-7 7 3.13 7 7 7c1.75 0 3.35-.65 4.58-1.71l5.59 5.59.7-.71zM10 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"></path>
+                    </svg>
+                </button>
+            </div>
+            <button class="mic-btn">
+                <svg height="20" viewBox="0 0 24 24" width="20" focusable="false" style="fill: currentColor;">
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"></path>
+                    <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="header-right">
+            <button class="icon-btn" title="Create">
+                <svg height="24" viewBox="0 0 24 24" width="24" focusable="false" style="fill: currentColor;">
+                    <path d="M14 13h-3v3H9v-3H6v-2h3V8h2v3h3v2zM17 6H3v12h14v-6.39l4 1.83V8.56l-4 1.83V6m1-1c.55 0 1 .45 1 1v12c0 .55-.45 1-1 1H3c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h14z"></path>
+                </svg>
+            </button>
+            <button class="icon-btn" title="Notifications">
+                <svg height="24" viewBox="0 0 24 24" width="24" focusable="false" style="fill: currentColor;">
+                    <path d="M10 20h4c0 1.1-.9 2-2 2s-2-.9-2-2zm10-2.65V19H4v-1.65l2-1.88v-5.15C6 7.4 7.56 5.1 10 4.34v-.38c0-1.42 1.52-2.54 2.99-1.76.65.34 1.01 1.06 1.01 1.76v.39c2.44.75 4 3.06 4 5.98v5.15l2 1.87zM18 10.35c0-2.68-1.92-4.99-4.52-5.3C13.32 5.02 13.16 5 13 5c-2.76 0-5 2.24-5 5v6.3l-1 .94v.26h12v-.26l-1-.94v-5.95z"></path>
+                </svg>
+                <div class="notification-dot"></div>
+            </button>
+            <div class="user-avatar" title="My Profile">
+                <img src="https://picsum.photos/seed/user123/100/100" alt="User Avatar">
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <a href="#" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 10h24v2H4zM4 6h24v2H4zM4 14h24v2H4z" transform="scale(0.8) translate(3,3)"></path></svg>
+                <span class="nav-text">Home</span>
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10 14.65v-5.3L15 12l-5 2.65zm7.77-4.33c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.07-2.04 2-3.49-.07-1.42-.93-2.67-2.22-3.25zM10 14.65v-5.3L15 12l-5 2.65z"></path></svg>
+                <span class="nav-text">Shorts</span>
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10 18v-6l5 3-5 3zm7-15H7v1h10V3zm3 3H4v1h16V6zm2 3H2v12h20V9zM3 10h18v10H3V10z"></path></svg>
+                <span class="nav-text">Subscriptions</span>
+            </a>
+            
+            <div class="divider"></div>
+            
+            <div class="section-title">You</div>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M11 7l6 3.5-6 3.5V7zm7 13H4v6h14v-6zm-1-5H4v4h13v-4zm1-3H3v1h16v-1z"></path></svg>
+                <span class="nav-text">Library</span>
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14.97 16.95 10 13.87V7h2v5.76l4.03 2.49-.03 1.7zM12 3c-4.96 0-9 4.04-9 9s4.04 9 9 9 9-4.04 9-9-4.04-9-9-9m0-1c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"></path></svg>
+                <span class="nav-text">History</span>
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M22 7H2v1h20V7zm-9 5H2v-1h11v1zm0 4H2v-1h11v1zm2 3v-8l7 4-7 4z"></path></svg>
+                <span class="nav-text">Playlists</span>
+            </a>
+
+            <div class="divider"></div>
+            
+            <div class="section-title">Explore</div>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"></path></svg>
+                <span class="nav-text">Trending</span>
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"></path></svg>
+                <span class="nav-text">Music</span>
+            </a>
+            <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 6H3v11h18V6zM8 15.5l-3.5-3.5 1.41-1.41L8 12.67l5.09-5.09L14.5 9 8 15.5z"></path></svg>
+                <span class="nav-text">Gaming</span>
+            </a>
+             <a href="#" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"></path></svg>
+                <span class="nav-text">About</span>
+            </a>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Category Tags -->
+            <div class="categories" id="categoryContainer">
+                <button class="tag active" onclick="selectTag(this)">All</button>
+                <button class="tag" onclick="selectTag(this)">Live</button>
+                <button class="tag" onclick="selectTag(this)">Gaming</button>
+                <button class="tag" onclick="selectTag(this)">Music</button>
+                <button class="tag" onclick="selectTag(this)">Technology</button>
+                <button class="tag" onclick="selectTag(this)">Travel</button>
+                <button class="tag" onclick="selectTag(this)">Design</button>
+                <button class="tag" onclick="selectTag(this)">Neon Vibes</button>
+                <button class="tag" onclick="selectTag(this)">Podcasts</button>
+                <button class="tag" onclick="selectTag(this)">Coding</button>
+                <button class="tag" onclick="selectTag(this)">AI Art</button>
+            </div>
+
+            <!-- Video Grid -->
+            <section class="video-grid">
+                
+                <!-- Video 1 -->
+                <article class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://picsum.photos/seed/yt1/600/340" alt="Video Thumbnail" class="thumbnail">
+                        <span class="duration">12:45</span>
+                    </div>
+                    <div class="video-info">
+                        <img src="https://picsum.photos/seed/avatar1/100/100" class="channel-icon" alt="Channel Avatar">
+                        <div class="video-details">
+                            <h3 class="video-title">Exploring Neon City at Night - Cyberpunk Vibes 🌃</h3>
+                            <div class="channel-name">FutureTravel</div>
+                            <div class="meta-data">1.2M views • 2 days ago</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Video 2 -->
+                <article class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://picsum.photos/seed/yt2/600/340" alt="Video Thumbnail" class="thumbnail">
+                        <span class="duration">8:20</span>
+                    </div>
+                    <div class="video-info">
+                        <img src="https://picsum.photos/seed/avatar2/100/100" class="channel-icon" alt="Channel Avatar">
+                        <div class="video-details">
+                            <h3 class="video-title">CSS Gradients Tutorial - Make Your Web Colorful! 🎨</h3>
+                            <div class="channel-name">CodeWithMe</div>
+                            <div class="meta-data">85K views • 5 hours ago</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Video 3 -->
+                <article class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://picsum.photos/seed/yt3/600/340" alt="Video Thumbnail" class="thumbnail">
+                        <span class="duration">3:10</span>
+                    </div>
+                    <div class="video-info">
+                        <img src="https://picsum.photos/seed/avatar3/100/100" class="channel-icon" alt="Channel Avatar">
+                        <div class="video-details">
+                            <h3 class="video-title">Top 10 Lo-Fi Beats for Studying 🎧</h3>
+                            <div class="channel-name">ChillMusic</div>
+                            <div class="meta-data">450K views • 1 week ago</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Video 4 -->
+                <article class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://picsum.photos/seed/yt4/600/340" alt="Video Thumbnail" class="thumbnail">
+                        <span class="duration">24:01</span>
+                    </div>
+                    <div class="video-info">
+                        <img src="https://picsum.photos/seed/avatar4/100/100" class="channel-icon" alt="Channel Avatar">
+                        <div class="video-details">
+                            <h3 class="video-title">Ultimate Setup Tour 2024 - RGB Everything 💻</h3>
+                            <div class="channel-name">TechReview</div>
+                            <div class="meta-data">2.1M views • 3 days ago</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Video 5 -->
+                <article class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://picsum.photos/seed/yt5/600/340" alt="Video Thumbnail" class="thumbnail">
+                        <span class="duration">15:30</span>
+                    </div>
+                    <div class="video-info">
+                        <img src="https://picsum.photos/seed/avatar5/100/100" class="channel-icon" alt="Channel Avatar">
+                        <div class="video-details">
+                            <h3 class="video-title">Drawing with AI - Creative Process 🤖</h3>
+                            <div class="channel-name">DigitalArtist</div>
+                            <div class="meta-data">120K views • 1 day ago</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Video 6 -->
+                <article class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://picsum.photos/seed/yt6/600/340" alt="Video Thumbnail" class="thumbnail">
+                        <span class="duration">10:15</span>
+                    </div>
+                    <div class="video-info">
+                        <img src="https://picsum.photos/seed/avatar6/100/100" class="channel-icon" alt="Channel Avatar">
+                        <div class="video-details">
+                            <h3 class="video-title">Minimalist Desk Setup Makeover</h3>
+                            <div class="channel-name">HomeSpace</div>
+                            <div class="meta-data">300K views • 2 weeks ago</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Video 7 -->
+                <article class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://picsum.photos/seed/yt7/600/340" alt="Video Thumbnail" class="thumbnail">
+                        <span class="duration">45:00</span>
+                    </div>
+                    <div class="video-info">
+                        <img src="https://picsum.photos/seed/avatar7/100/100" class="channel-icon" alt="Channel Avatar">
+                        <div class="video-details">
+                            <h3 class="video-title">Relaxing Jazz Rain Sounds for Sleep ☕</h3>
+                            <div class="channel-name">CafeSounds</div>
+                            <div class="meta-data">5M views • 1 month ago</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Video 8 -->
+                <article class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://picsum.photos/seed/yt8/600/340" alt="Video Thumbnail" class="thumbnail">
+                        <span class="duration">18:22</span>
+                    </div>
+                    <div class="video-info">
+                        <img src="https://picsum.photos/seed/avatar8/100/100" class="channel-icon" alt="Channel Avatar">
+                        <div class="video-details">
+                            <h3 class="video-title">Building a Game in 10 Minutes (Speedrun)</h3>
+                            <div class="channel-name">GameDev</div>
+                            <div class="meta-data">900K views • 4 days ago</div>
+                        </div>
+                    </div>
+                </article>
+
+            </section>
+
+            <footer>
+                <p>&copy; 2023 YouColor Inc. This is a demo clone.</p>
+                <div style="margin-top: 10px; display: flex; justify-content: center; gap: 20px;">
+                    <a href="#" style="color: var(--text-secondary); text-decoration: none;">Terms</a>
+                    <a href="#" style="color: var(--text-secondary); text-decoration: none;">Privacy</a>
+                    <a href="#" style="color: var(--text-secondary); text-decoration: none;">Policy</a>
+                </div>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        // Toggle Sidebar logic
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+        }
+
+        // Category Selection logic
+        function selectTag(element) {
+            // Remove active class from all tags
+            const tags = document.querySelectorAll('.tag');
+            tags.forEach(tag => tag.classList.remove('active'));
+            
+            // Add active class to clicked tag
+            element.classList.add('active');
+        }
+
+        // Add subtle hover sound effect simulation via console or visual feedback
+        // (Visual feedback is already handled by CSS, keeping JS minimal as requested)
+    </script>
+</body>
+</html>
